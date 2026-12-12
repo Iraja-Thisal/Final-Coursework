@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "WelcomeForm",
+            "request": "launch",
+            "mainClass": "GUI.WelcomeForm",
+            "projectName": "All codes_67be028b"
+        },
+        {
+            "type": "java",
+            "name": "BookHotel",
+            "request": "launch",
+            "mainClass": "BookHotel",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}
