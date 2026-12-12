@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/hotelreservations
+db.user=root
+db.password=TestPassword123

@@ -1,0 +1,12 @@
+# Compiled Java files
+*.class
+bin/
+out/
+target/
+
+# Private database credentials
+db.properties
+.env
+
+# Temporary files
+*.log
