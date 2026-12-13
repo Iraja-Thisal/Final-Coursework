@@ -1,6 +1,8 @@
 package DAO;
 
+import java.math.BigDecimal;
 import java.sql.*;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -134,5 +136,74 @@ public class RoomDAO
                 throw new IllegalArgumentException("Unknown room type: " + roomType);
         }
         return room;
+    }
+
+    //Method to retrieve the number of available rooms per room type
+    public int getAvailableRoomCount(String roomType) throws SQLException
+    {
+        String sql = "SELECT COUNT(*) FROM rooms r " +
+                    "WHERE r.room_type = ? " +
+                    "AND NOT EXISTS (" +
+                    "SELECT 1 FROM reservations res " +
+                    "WHERE res.room_id = r.room_id " +
+                    "AND res.status IN ('PENDING', 'CONFIRMED') " +
+                    "AND res.check_in <= CURDATE() " +
+                    "AND res.check_out > CURDATE())";
+
+        try (Connection connection = DBConnection.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, roomType);
+
+            try (ResultSet resultSet = statement.executeQuery())
+            {
+                if (resultSet.next())
+                {
+                    return resultSet.getInt(1);
+                }
+            }
+        }
+
+        return 0;
+    }
+
+    //Method to retrieve the price per room type
+    public String getRoomPrice(String roomType) throws SQLException
+    {
+        String sql = "SELECT MIN(price) AS min_price, " +
+                    "MAX(price) AS max_price " +
+                    "FROM rooms WHERE room_type = ?";
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, roomType);
+
+            try (ResultSet resultSet = statement.executeQuery())
+            {
+                if (resultSet.next())
+                {
+                    BigDecimal minPrice = resultSet.getBigDecimal("min_price");
+                    BigDecimal maxPrice = resultSet.getBigDecimal("max_price");
+
+                    if (minPrice == null)
+                    {
+                        return "Not available";
+                    }
+
+                    DecimalFormat format = new DecimalFormat("#,##0.00");
+
+                    if (minPrice.compareTo(maxPrice) == 0)
+                    {
+                        return "LKR " + format.format(minPrice) + " per night";
+                    }
+
+                    return "LKR " + format.format(minPrice) +
+                           " - " + format.format(maxPrice) + " per night";
+                }
+            }
+        }
+
+        return "Not available";
     }
 }
